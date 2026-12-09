@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -20,6 +20,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           user_id: string
           verdict: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -90,6 +92,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           digest_id: string
           dismissed_at?: string
@@ -132,6 +135,7 @@ export type Database = {
           user_id: string
           verdict: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           contributed_amount?: number
@@ -184,6 +188,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deadline?: string | null
@@ -218,6 +223,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archetype?: string
           created_at?: string
@@ -240,31 +246,32 @@ export type Database = {
       }
       weekly_digests: {
         Row: {
-          category_breakdown: Json
+          category_breakdown: NonNullable<Json>
           created_at: string
           generated_at: string
           id: string
-          insights: Json
+          insights: NonNullable<Json>
           user_id: string
           week_end: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
-          category_breakdown?: Json
+          category_breakdown?: NonNullable<Json>
           created_at?: string
           generated_at?: string
           id?: string
-          insights?: Json
+          insights?: NonNullable<Json>
           user_id: string
           week_end: string
           week_start: string
         }
         Update: {
-          category_breakdown?: Json
+          category_breakdown?: NonNullable<Json>
           created_at?: string
           generated_at?: string
           id?: string
-          insights?: Json
+          insights?: NonNullable<Json>
           user_id?: string
           week_end?: string
           week_start?: string
