@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { LogOut, CreditCard, Sparkles, User2, Type, Wand2, Download, Share2, Gavel, Timer } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile, useSaveHourlyWage } from "@/hooks/useUserProfile";
@@ -12,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export default function Profile() {
+  const navigate = useNavigate();
   const { user, signOut, isPro } = useAuth();
   const { data: profile } = useUserProfile();
   const archetype = profile?.archetype ?? null;
@@ -36,15 +38,7 @@ export default function Profile() {
     });
   };
 
-  const handleUpgrade = async () => {
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout");
-      if (error || data?.error) throw new Error(data?.error || "Checkout failed");
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Checkout failed");
-    }
-  };
+  const handleUpgrade = () => navigate("/pro");
 
   const handleManageSubscription = async () => {
     try {
@@ -122,13 +116,13 @@ export default function Profile() {
                 <span className="text-muted-foreground">→</span>
               </button>
             ) : (
-              <button
+              <Button
                 onClick={handleUpgrade}
                 className="w-full flex items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
               >
                 <Sparkles className="w-4 h-4" />
                 Upgrade to Pro — $5/mo
-              </button>
+              </Button>
             )}
           </section>
 
