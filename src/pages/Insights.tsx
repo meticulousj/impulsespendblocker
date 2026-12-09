@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, Lock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePurchaseHistory } from "@/hooks/usePurchaseHistory";
@@ -8,24 +8,15 @@ import { InsightCards } from "@/components/InsightCards";
 import { RecapCard } from "@/components/RecapCard";
 import { PageHeader } from "@/components/PageHeader";
 import { useLatestDigest, useRefreshInsights } from "@/hooks/useInsights";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 
 export default function Insights() {
+  const navigate = useNavigate();
   const { user, isPro } = useAuth();
   const { data: decisions } = usePurchaseHistory();
   const { data: digest } = useLatestDigest();
   const refresh = useRefreshInsights();
 
-  const handleUpgrade = async () => {
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout");
-      if (error || data?.error) throw new Error(data?.error || "Checkout failed");
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Checkout failed");
-    }
-  };
+  const handleUpgrade = () => navigate("/pro");
 
   if (!user) {
     return (

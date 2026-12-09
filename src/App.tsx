@@ -9,6 +9,7 @@ import History from "./pages/History.tsx";
 import Goals from "./pages/Goals.tsx";
 import Insights from "./pages/Insights.tsx";
 import Profile from "./pages/Profile.tsx";
+import Pro from "./pages/Pro.tsx";
 import Rules from "./pages/Rules.tsx";
 import OnHold from "./pages/OnHold.tsx";
 import DecisionDetail from "./pages/DecisionDetail.tsx";
@@ -33,6 +34,7 @@ const App = () => (
               <Route path="/goals" element={<Goals />} />
               <Route path="/insights" element={<Insights />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/pro" element={<Pro />} />
               <Route path="/rules" element={<Rules />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

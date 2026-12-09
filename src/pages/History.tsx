@@ -1,13 +1,12 @@
 import { useMemo } from "react";
 import { usePurchaseHistory } from "@/hooks/usePurchaseHistory";
 import { useAuth } from "@/hooks/useAuth";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CategoryBreakdown } from "@/components/CategoryBreakdown";
 import { HourHeatmap } from "@/components/HourHeatmap";
 import { InsightCards } from "@/components/InsightCards";
 import { PageHeader } from "@/components/PageHeader";
 import { useLatestDigest, useRefreshInsights } from "@/hooks/useInsights";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   TrendingDown,
@@ -30,20 +29,13 @@ const verdictConfig = {
 } as const;
 
 export default function History() {
+  const navigate = useNavigate();
   const { user, isPro } = useAuth();
   const { data: decisions, isLoading } = usePurchaseHistory();
   const { data: digest } = useLatestDigest();
   const refresh = useRefreshInsights();
 
-  const handleUpgrade = async () => {
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout");
-      if (error || data?.error) throw new Error(data?.error || "Checkout failed");
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Checkout failed");
-    }
-  };
+  const handleUpgrade = () => navigate("/pro");
 
   const handleRefresh = () => {
     refresh.mutate(undefined, {

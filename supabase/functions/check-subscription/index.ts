@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { findProSubscription, PRO_PRICE_ID, PRO_PRODUCT_ID } from "../_shared/pro.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,17 +55,18 @@ serve(async (req) => {
     const subscriptions = await stripe.subscriptions.list({
       customer: customerId,
       status: "active",
-      limit: 1,
+      limit: 100,
     });
 
-    const hasActiveSub = subscriptions.data.length > 0;
+    const proSubscription = findProSubscription(subscriptions.data);
+    const hasActiveSub = Boolean(proSubscription);
     let productId = null;
     let subscriptionEnd = null;
 
-    if (hasActiveSub) {
-      const subscription = subscriptions.data[0];
-      subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-      productId = subscription.items.data[0].price.product;
+    if (proSubscription) {
+      const end = proSubscription.items.data.find((item) => item.price.id === PRO_PRICE_ID)?.current_period_end;
+      subscriptionEnd = end ? new Date(end * 1000).toISOString() : null;
+      productId = PRO_PRODUCT_ID;
       logStep("Active subscription found", { productId, endDate: subscriptionEnd });
     }
 

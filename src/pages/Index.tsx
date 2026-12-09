@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import logoAsset from "@/assets/logo.png.asset.json";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { SpendForm } from "@/components/SpendForm";
 import { VerdictDisplay } from "@/components/VerdictDisplay";
 import { AuthForm } from "@/components/AuthForm";
@@ -53,6 +53,7 @@ interface FormData {
 }
 
 export default function Index() {
+  const navigate = useNavigate();
   const { user, signOut, loading: authLoading, isPro, refreshSubscription } = useAuth();
   const [result, setResult] = useState<Result | null>(null);
   const [formData, setFormData] = useState<FormData | null>(null);
@@ -120,7 +121,7 @@ export default function Index() {
   useEffect(() => {
     const checkout = searchParams.get("checkout");
     if (checkout === "success") {
-      toast.success("Welcome to Pro! AI verdicts are now unlocked. 🎉");
+      toast("Payment received — checking your Pro subscription.");
       refreshSubscription();
       setSearchParams({}, { replace: true });
     } else if (checkout === "cancel") {
@@ -298,19 +299,7 @@ export default function Index() {
     clearPendingDecision();
   };
 
-  const handleUpgrade = async () => {
-    if (!user) {
-      toast.error("Sign in first to upgrade.");
-      return;
-    }
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout");
-      if (error || data?.error) throw new Error(data?.error || "Checkout failed");
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Checkout failed");
-    }
-  };
+  const handleUpgrade = () => navigate("/pro");
 
   const handleManageSubscription = async () => {
     try {

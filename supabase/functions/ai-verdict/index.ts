@@ -1,14 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { AI_TRIAL_LIMIT, findProSubscription } from "../_shared/pro.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const TRIAL_LIMIT = 3;
-const PRO_PRODUCT_ID = "prod_UBaQHnzH7vAT4E";
+const TRIAL_LIMIT = AI_TRIAL_LIMIT;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -45,10 +45,11 @@ serve(async (req) => {
       });
     }
 
-    const { count } = await admin
+    const { count, error: usageError } = await admin
       .from("ai_trial_usage")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id);
+    if (usageError) throw new Error("Could not check your free AI verdicts. Please try again.");
     const used = count ?? 0;
 
     let isPro = false;
@@ -61,11 +62,9 @@ serve(async (req) => {
           const subs = await stripe.subscriptions.list({
             customer: customers.data[0].id,
             status: "active",
-            limit: 5,
+            limit: 100,
           });
-          isPro = subs.data.some((s) =>
-            s.items.data.some((i) => (i.price.product as string) === PRO_PRODUCT_ID)
-          );
+          isPro = Boolean(findProSubscription(subs.data));
         }
       }
       if (!isPro) {

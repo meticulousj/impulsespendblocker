@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { STRIPE_CONFIG } from "@/lib/stripeConfig";
+import { AuthForm } from "@/components/AuthForm";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 
 const perks = [
   "Unlimited AI verdicts — personalised to your income, savings and goals",
@@ -27,7 +29,7 @@ export default function Pro() {
     const status = params.get("checkout");
     if (!status) return;
     if (status === "success") {
-      toast.success("Welcome to Pro! Unlimited AI verdicts unlocked.");
+      toast("Payment received — checking your Pro subscription.");
       refreshSubscription();
     } else if (status === "cancel") {
       toast("Checkout cancelled — no charge was made.");
@@ -44,6 +46,10 @@ export default function Pro() {
     setBusy("checkout");
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout");
+      if (error instanceof FunctionsHttpError) {
+        const details = await error.context.json().catch(() => null);
+        throw new Error(details?.error || "Could not open checkout. Please try again.");
+      }
       if (error || data?.error) throw new Error(data?.error || "Checkout failed");
       if (data?.url) window.location.href = data.url;
       else throw new Error("Checkout failed");
@@ -117,7 +123,7 @@ export default function Pro() {
                 Manage subscription
               </Button>
             </div>
-          ) : (
+          ) : user ? (
             <Button
               onClick={startCheckout}
               disabled={busy !== null || checkingSubscription}
@@ -129,6 +135,13 @@ export default function Pro() {
                 <Sparkles className="h-5 w-5" />
               )}
               {user ? `Upgrade to Pro — ${STRIPE_CONFIG.pro.price}` : "Sign in to upgrade"}
+            </Button>
+          ) : <AuthForm />}
+
+          {user && !isPro && (
+            <Button variant="outline" className="w-full" disabled={checkingSubscription} onClick={refreshSubscription}>
+              {checkingSubscription && <Loader2 className="h-4 w-4 animate-spin" />}
+              Check payment status
             </Button>
           )}
 
